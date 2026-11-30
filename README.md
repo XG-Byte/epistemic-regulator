@@ -137,6 +137,19 @@ python -c "from brain.agent_loop import AgentController; from brain.core import 
 
 ---
 
+## 关于数据：仓库里没有任何知识或记忆
+
+这个仓库开源的是**机制与流程**，不是数据。
+
+- `ExternalBrain(':memory:')` 启动时两个库都是空的；
+- 没有任何 `.db`、知识条目或会话记录随仓库分发；
+- `demo_real_world.py` 自己种一条「已过期的安全规范」到内存库，跑完就没了；
+- 要用它，得自己建知识库（`brain/ingest.py`，每条必须带 `doc_id`）和自己的记忆。
+
+换句话说：**它给你的是「怎么判断该不该信」，不是「信什么」。**
+
+---
+
 ## 目录
 
 ```
