@@ -1,0 +1,195 @@
+﻿# Epistemic Regulator（认知调节器） <sub>v1.0.0</sub>
+
+> **这是一个完全不依赖特定大模型的本地认知控制内核。**
+>
+> LLM 只是它调度的一个执行器：换 DeepSeek、换本地模型、甚至换成一个模板函数，
+> 内核的检索、诊断、算账、验证、写入逻辑一行都不用改。
+
+| 层 | 名字 | 回答什么 |
+|---|---|---|
+| 机制层 | **Epistemic Regulator**（认知调节器） | 面对有缺口的信念，下一步做什么 |
+| 存储层 | **Dual Store**（凭据双库） | 记忆与知识凭什么进库、什么时候失效 |
+
+一句话：**以「缺了什么」为控制信号、以「凭什么」为写入门槛、以「有效期」为失效依据的信念调节器。**
+它不存东西，它记的是「凭什么」这笔账。
+
+> 完整机制见 [ARCHITECTURE_FULL.md §0](ARCHITECTURE_FULL.md#0-这是什么命名与机制总述)——
+> 那一章是独立的，读完它不需要读后面的任何章节。
+
+`362 tests passed` · `python 3.12` · `零第三方依赖`（`rich` 仅用于可选的演示客户端，且有降级分支）
+
+---
+
+## 30 秒看懂
+
+一次提问进来，内核做四件事：
+
+1. **检索**：同时问两个物理隔离的库（外部知识 `doc_id` 强制 / 内部记忆 `source` 强制）；
+2. **诊断**：把「缺了什么」拆成 `MISSING / EXPIRED / FILTERED`，而不是扔一个 `coverage=0.4`；
+3. **算账**：按缺口类型给动作定价（问人 / 深挖 / 重查 / 生成 / 止损），零命中时不烧推理；
+4. **自愈**：知识过期就去源头重验证，过版本门与信任门才回写，然后自动重答。
+
+外面套一层 `AgentController`，把「多轮原子 think」收成「一次对话」——用户只看到
+两行进度日志和一份最终答案。
+
+---
+
+## 三张图
+
+### ① 内核：一次 `think()` 内部发生了什么
+
+![内核机制架构图](docs/figures/kernel.png)
+
+七个层次：输入感知 → 元认知（公理 + 双门）→ 双库存储 → 覆盖率账本 → EVOC 算账 →
+五动作空间 → 执行输出，外加一个自学习飞轮。
+
+### ② 双库：知识与记忆物理隔离
+
+![双库物理隔离](docs/figures/dual-store.png)
+
+一个外部知识库（只读、`doc_id` 强制、人工导入）+ 四类记忆（工作/语义/程序/情景），
+两套出处契约、三条通道——其中「导入」这条**没有门**，因为人工入的是权威资料，
+不能让蒸馏产物写进去。
+
+### ③ 外壳：一次对话 = 一个答案
+
+![Agent Shell](docs/figures/shell.png)
+
+准入 → 循环 → 熔断 → 降级。外壳只依赖内核的四个契约面，
+中间态只进审计、不进用户视野。
+
+---
+
+## 测试
+
+![362 tests passed](docs/figures/tests-green.png)
+
+```bash
+# 1) 门面层（brain/）
+python -m unittest discover -s brain/tests -t .        # 181
+
+# 2) 引擎层（根目录 17 个模块）
+python -m unittest test_evoc_engine test_retrieval test_constraint_extractor \
+  test_retrieval_calibration test_cognitive_graph test_graph_integration \
+  test_evoc_coverage test_diagnosis_routing test_tool_verify test_real_world \
+  test_version_guard test_trust_gate test_verifiers test_verify_tools \
+  test_boundary test_environment_infer test_graph_feedback   # 175
+
+# 3) 扫描器契约测试（Python 与 PowerShell 两份实现必须逐条一致）
+python -m unittest discover -s tests -t .              # 6
+```
+
+**362 passed / 0 failed / 0 skipped。**
+
+> `trading/`（BTCUSDT 1m 策略回测，75 个测试）是独立的交易研究子项目，
+> 含具体策略参数与交易所数据派生物，**不随本仓库开源**。
+
+---
+
+## 安全链路：每一环都能拒绝
+
+```
+检索 → 诊断 → 重验证 → 版本裁决 → 信任门
+```
+
+- [x] **检索** —— `DualStoreRetriever` 同时查双库，产出 `CoverageResult(knowledge_hit, memory_hit, gap, diagnosis)`
+- [x] **诊断** —— 缺口分三类：`MISSING`（库里没有）/ `EXPIRED`（有但过期）/ `FILTERED`（有但没过门槛）
+- [x] **重验证** —— `tool` 动作调用 `Verifier`；`KnowledgeRefresher` 把旧版本标记废弃、写入新版本
+- [x] **版本裁决** —— 外部版本必须**严格高于**库内版本，否则拒绝回滚（`v1(2021)` 不会被 `2021` 覆盖）
+- [x] **信任门** —— 写入前校验来源白名单 + 内容签名（HMAC）；不可信来源即使自称「2099 版」也进不来
+
+每一环的拒绝路径都**不写库、不假装成功**，而是返回 `is_updated=False` + 理由，
+最终由外壳标 `degraded=True` 如实告诉用户。
+
+实测（`python demo_real_world.py`）：
+
+```
+回滚防护试跑：假装外部源只剩下 2021 旧版
+   裁决 : 拒绝写入    理由 : 外部源版本 2021 低于库内 2024-11，拒绝回滚
+
+投毒防护试跑
+   不可信来源（自称 2099 版）  → 拒绝写入：来源「evil-hub」不在白名单
+   可信来源名 + 伪造签名      → 拒绝写入：签名校验失败
+```
+
+---
+
+## 快速开始
+
+纯标准库，不需要装任何东西（Python ≥ 3.10）：
+
+```bash
+# 真实业务演示：审计一个真有漏洞的脚本，并自动把过期的安全规范升级到最新版
+python demo_real_world.py
+
+# 单步原子回合（可复现、可审计）
+python -c "from brain.core import ExternalBrain; b = ExternalBrain(':memory:'); print(b.think('解释机会成本').text)"
+
+# 一次对话（自动吞掉中间态，含熔断）
+python -c "from brain.agent_loop import AgentController; from brain.core import ExternalBrain; b = ExternalBrain(':memory:'); print(AgentController(b).chat('解释机会成本').text)"
+```
+
+配了 `DEEPSEEK_API_KEY` 就用真 LLM 写报告，没配就用确定性模板——**两种情况下
+规范版本都来自知识库**，不是硬编码。
+
+---
+
+## 目录
+
+```
+brain/
+  core.py           门面：记忆 → 约束 → 决策 → 输出
+  agent_loop.py     外壳：把多轮原子 think 收成一次对话
+  session_store.py  会话原文（不写记忆库、不参与检索）
+  dualstore.py      KnowledgeStore / MemoryStore 双库物理隔离
+  retrieval.py      DualStoreRetriever + 覆盖率账本
+  coverage.py       CoverageResult + 缺口分类 + 维度补齐
+  verify.py         过期知识重验证：外部查证 → 旧的废弃 → 新的入库
+  versions.py       版本解析与比较
+  trust.py          来源白名单 + 内容签名（防投毒）
+evoc_engine.py      EVOC 算账引擎（动作定价、覆盖门控、tool 调度）
+constraint_extractor.py  任务 → 根约束 → 假设/问题
+demo_real_world/    真实审计演示（目标脚本 + 现行安全规范）
+docs/figures/       三张架构图 + 测试截图
+SECURITY_AUDIT.md   开源前的安全与隐私审查报告（含三个踩过的坑）
+scan_secrets.ps1    本地密钥扫描：TruffleHog v3 + 正则召回
+.secretsignore      密钥扫描白名单（唯一来源，改这里就够）
+tools/              白名单解析（Python + PowerShell 各一份）+ CI 扫描器
+tests/              契约测试：两份实现必须逐条给出相同判定
+.github/workflows/  CI：push / PR 时两段扫描，命中即失败
+```
+
+---
+
+## 五条设计不变量
+
+这五条比任何功能都重要，改动请先确认没破坏它们：
+
+1. **无来源不入库** —— 知识缺 `doc_id`、记忆缺 `source`，直接抛 `ProvenanceError`。
+2. **只追加不销毁** —— 修订 = 旧版本标记失效 + 新版本入库；`delete()` 永远抛异常。
+3. **出处强制** —— 每条知识可回引到 `doc_id#chunk_NN`，每条记忆可回答「谁说的、多可信、还成立吗」。
+4. **失败必留痕** —— 拒绝写入、拒绝回滚、拒绝投毒、工具报错，都有日志与返回值，不吞异常。
+5. **零命中不许推理** —— 没有有效依据时，`sample / reason / retrieve` 一律 `-inf`，只剩 `ask` 或 `stop`。
+
+---
+
+## Roadmap
+
+三个已知未完成项写在 [ROADMAP.md](ROADMAP.md) 里，欢迎社区开发者提 PR。
+
+---
+
+## License
+
+**Apache License 2.0** —— 全文见 [LICENSE](LICENSE)。
+
+- 可商用、可修改、可再分发；再分发时保留版权声明与许可证副本；
+- 附带明确的**专利授权**：贡献者不会用专利反过来限制使用者；
+- 若修改后分发，请在修改过的文件中标注变更。
+
+```
+Copyright 2026 The Epistemic Regulator Authors
+```
+
+第三方依赖：核心链路零第三方依赖（仅标准库）；`rich` 仅用于可选的演示客户端，
+其许可证随包分发，与本项目无关。

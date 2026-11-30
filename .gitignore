@@ -1,0 +1,109 @@
+# ============================================================
+# EVOC 认知内核 · .gitignore
+# 原则：宁可多忽略，也不要把本机的东西带进公开仓库。
+# ============================================================
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# ---------- 密钥 / 凭据 ----------
+# 永远不要提交这些。密钥只从环境变量读（见 brain/llm.py）
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+.secrets/
+credentials*
+*_credentials.json
+
+# ---------- 本地数据库 ----------
+# 知识库 / 记忆库 / 会话库 / 运行账本都是本机数据
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+*.duckdb
+**/*.db
+!demo_real_world/**/*.db      # 若将来提供种子库，在这里白名单放行
+
+# ---------- 日志与产物 ----------
+*.log
+logs/
+out/
+output/
+artifacts/
+*.tmp
+*.bak
+*.orig
+tmp/
+
+# ---------- 数据与抓取结果 ----------
+data/
+datasets/
+raw/
+cache/
+*.csv
+*.parquet
+*.feather
+# 例外：演示需要的规范文件（不是抓取数据）
+!demo_real_world/standards/*.md
+
+# ---------- 浏览器 / 自动化 profile ----------
+# 这些目录里有 cookie、历史、凭证缓存，**绝对不能**进公开仓库
+edge-profile/
+chrome-profile/
+*-profile/
+playwright-report/
+test-results/
+.puppeteer/
+
+# ---------- 第三方克隆 ----------
+# 版权与体积问题，请用 pip/npm 或 submodule
+repos/
+vendor/
+third_party/
+
+# ---------- 编辑器 / 系统 ----------
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- 交易子项目（默认不进开源版）----------
+# 见 ROADMAP / 开源审查报告：真实策略与账户配置不应公开
+trading/data/
+trading/accounts/
+trading/config.local.*
+trading/.env
+trading/**/*.db
+trading/**/*.log
+
+# ---------- 个人目录 / 备份 ----------
+_attic/
+*.docx
+*.mp4
+*.mov

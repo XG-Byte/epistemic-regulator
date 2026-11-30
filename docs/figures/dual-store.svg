@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1120" viewBox="0 0 1700 1120">
+<defs>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0f172a" flood-opacity="0.13"/></filter>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#5b6b7c"/></marker>
+<marker id="ard" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8ea4b4"/></marker>
+</defs>
+<rect width="1700" height="1120" fill="#ffffff"/>
+<text x="60" y="56" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="26" fill="#0f172a" text-anchor="start" font-weight="700" letter-spacing="0.4">记忆层剖面 · Memory &amp; Knowledge Anatomy</text>
+<text x="62" y="86" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="13.5" fill="#64748b" text-anchor="start" font-weight="400" letter-spacing="0">图 1 里那个「认知图谱」圆柱拆开长这样：一个外部知识库 + 四类系统记忆，两套出处契约，三条出入通道</text>
+<line x1="60" y1="102" x2="1640" y2="102" stroke="#e2e8f0" stroke-width="1"/>
+<rect x="224.2" y="119.5" width="291.5" height="25" rx="12.5" fill="#ffffff" stroke="#37474f" stroke-width="1.2" opacity="0.95"/><text x="370" y="136.5" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="12.5" fill="#37474f" text-anchor="middle" font-weight="700" letter-spacing="0">❶ 五个存储：一个外部知识库 + 四类系统记忆</text>
+<rect x="61" y="165" width="290" height="250" rx="12" fill="#ffffff" stroke="#3949ab" stroke-width="1.9" filter="url(#sh)"/>
+<rect x="61" y="165" width="5" height="250" rx="2.5" fill="#3949ab"/>
+<text x="81" y="195" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="15" fill="#16212e" text-anchor="start" font-weight="700" letter-spacing="0">外部知识库</text>
+<text x="81" y="213" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.5" fill="#8fa0ad" text-anchor="start" font-weight="500" letter-spacing="0.4">Knowledge Base</text>
+<rect x="254.9" y="181.5" width="86.1" height="21" rx="10.5" fill="#e8eaf6" stroke="#3949ab" stroke-width="1"/><text x="297.952" y="196.1" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.8" fill="#3949ab" text-anchor="middle" font-weight="500" letter-spacing="0">外部 · 只读</text>
+<text x="81" y="247" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="11.4" fill="#546e7a" text-anchor="start" font-weight="400" letter-spacing="0">文档 / 手册 / SOP / 规范条文</text>
+<text x="81" y="264" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="11.4" fill="#546e7a" text-anchor="start" font-weight="400" letter-spacing="0">按段落切分，每段带 doc_id</text>
+<text x="81" y="281" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="11.4" fill="#546e7a" text-anchor="start" font-weight="400" letter-spacing="0">与章节锚点</text>
+<text x="81" y="298" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="11.4" fill="#546e7a" text-anchor="start" font-weight="400" letter-spacing="0">冲突时按权威等级压过记忆</text>
+<line x1="81" y1="363" x2="331" y2="363" stroke="#eef2f5" stroke-width="1"/>
+<text x="81" y="383" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.9" fill="#78909c" text-anchor="start" font-weight="400" letter-spacing="0">写：人工 / 半自动导入</text>
+<text x="81" y="401" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.9" fill="#78909c" text-anchor="start" font-weight="400" letter-spacing="0">读：检索（过检索门）</text>
+<rect x="383" y="165" width="290" height="250" rx="12" fill="#ffffff" stroke="#2e7d32" stroke-width="1.9" filter="url(#sh)"/>
+<rect x="383" y="165" width="5" height="250" rx="2.5" fill="#2e7d32"/>
+<text x="403" y="195" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="15" fill="#16212e" text-anchor="start" font-weight="700" letter-spacing="0">情景记忆</text>
+<text x="403" y="213" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.5" fill="#8fa0ad" text-anchor="start" font-weight="500" letter-spacing="0.4">Episodic</text>
+<rect x="555.3" y="181.5" width="107.7" height="21" rx="10.5" fill="#e9f5ea" stroke="#2e7d32" stroke-width="1"/><text x="609.152" y="196.1" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.8" fill="#2e7d32" text-anchor="middle" font-weight="500" letter-spacing="0">只追加 · 不可改</text>
+<text x="403" y="247" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="11.4" fill="#546e7a" text-anchor="start" font-weight="400" letter-spacing="0">Episodes：请求、动作序列、</text>
+<text x="403" y="264" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="11.4" fill="#546e7a" text-anchor="start" font-weight="400" letter-spacing="0">成本、结果、用户反馈</text>
+<text x="403" y="281" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="11.4" fill="#546e7a" text-anchor="start" font-weight="400" letter-spacing="0">一次任务一条，不可编辑</text>
+<line x1="403" y1="363" x2="653" y2="363" stroke="#eef2f5" stroke-width="1"/>
+<text x="403" y="383" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.9" fill="#78909c" text-anchor="start" font-weight="400" letter-spacing="0">写：运行时埋点（无感）</text>
+<text x="403" y="401" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.9" fill="#78909c" text-anchor="start" font-weight="400" letter-spacing="0">读：Distiller 复盘</text>
+<rect x="705" y="165" width="290" height="250" rx="12" fill="#ffffff" stroke="#2e7d32" stroke-width="1.9" filter="url(#sh)"/>
+<rect x="705" y="165" width="5" height="250" rx="2.5" fill="#2e7d32"/>
+<text x="725" y="195" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="15" fill="#16212e" text-anchor="start" font-weight="700" letter-spacing="0">语义记忆</text>
+<text x="725" y="213" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.5" fill="#8fa0ad" text-anchor="start" font-weight="500" letter-spacing="0.4">Semantic</text>
+<rect x="877.3" y="181.5" width="107.7" height="21" rx="10.5" fill="#e9f5ea" stroke="#2e7d32" stroke-width="1"/><text x="931.152" y="196.1" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.8" fill="#2e7d32" text-anchor="middle" font-weight="500" letter-spacing="0">长驻 · 可版本化</text>
+<text x="725" y="247" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="11.4" fill="#546e7a" text-anchor="start" font-weight="400" letter-spacing="0">Facts：实体、关系、断言</text>
+<text x="725" y="264" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="11.4" fill="#546e7a" text-anchor="start" font-weight="400" letter-spacing="0">每条带来源与置信度</text>
+<text x="725" y="281" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="11.4" fill="#546e7a" text-anchor="start" font-weight="400" letter-spacing="0">悬而未决的冲突不覆盖旧条目</text>
+<line x1="725" y1="363" x2="975" y2="363" stroke="#eef2f5" stroke-width="1"/>
+<text x="725" y="383" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.9" fill="#78909c" text-anchor="start" font-weight="400" letter-spacing="0">写：写门 + 评估门</text>
+<text x="725" y="401" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.9" fill="#78909c" text-anchor="start" font-weight="400" letter-spacing="0">读：检索（过检索门）</text>
+<rect x="1027" y="165" width="290" height="250" rx="12" fill="#ffffff" stroke="#2e7d32" stroke-width="1.9" filter="url(#sh)"/>
+<rect x="1027" y="165" width="5" height="250" rx="2.5" fill="#2e7d32"/>
+<text x="1047" y="195" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="15" fill="#16212e" text-anchor="start" font-weight="700" letter-spacing="0">程序记忆</text>
+<text x="1047" y="213" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.5" fill="#8fa0ad" text-anchor="start" font-weight="500" letter-spacing="0.4">Procedural</text>
+<rect x="1210.1" y="181.5" width="96.9" height="21" rx="10.5" fill="#e9f5ea" stroke="#2e7d32" stroke-width="1"/><text x="1258.552" y="196.1" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.8" fill="#2e7d32" text-anchor="middle" font-weight="500" letter-spacing="0">长驻 · 可回滚</text>
+<text x="1047" y="247" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="11.4" fill="#546e7a" text-anchor="start" font-weight="400" letter-spacing="0">Rules：if-then 规则</text>
+<text x="1047" y="264" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="11.4" fill="#546e7a" text-anchor="start" font-weight="400" letter-spacing="0">Policy：动作胜率先验</text>
+<text x="1047" y="281" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="11.4" fill="#546e7a" text-anchor="start" font-weight="400" letter-spacing="0">回滚保留历史版本</text>
+<text x="1047" y="298" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="11.4" fill="#546e7a" text-anchor="start" font-weight="400" letter-spacing="0">胜率随每次评估更新</text>
+<line x1="1047" y1="363" x2="1297" y2="363" stroke="#eef2f5" stroke-width="1"/>
+<text x="1047" y="383" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.9" fill="#78909c" text-anchor="start" font-weight="400" letter-spacing="0">写：写门 + 评估门</text>
+<text x="1047" y="401" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.9" fill="#78909c" text-anchor="start" font-weight="400" letter-spacing="0">读：EVOC 算账</text>
+<rect x="1349" y="165" width="290" height="250" rx="12" fill="#ffffff" stroke="#558b2f" stroke-width="1.9" filter="url(#sh)"/>
+<rect x="1349" y="165" width="5" height="250" rx="2.5" fill="#558b2f"/>
+<text x="1369" y="195" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="15" fill="#16212e" text-anchor="start" font-weight="700" letter-spacing="0">工作记忆</text>
+<text x="1369" y="213" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.5" fill="#8fa0ad" text-anchor="start" font-weight="500" letter-spacing="0.4">Working</text>
+<rect x="1521.3" y="181.5" width="107.7" height="21" rx="10.5" fill="#f1f8e9" stroke="#558b2f" stroke-width="1"/><text x="1575.152" y="196.1" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.8" fill="#558b2f" text-anchor="middle" font-weight="500" letter-spacing="0">一次任务 · 易失</text>
+<text x="1369" y="247" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="11.4" fill="#546e7a" text-anchor="start" font-weight="400" letter-spacing="0">Task_unknowns</text>
+<text x="1369" y="264" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="11.4" fill="#546e7a" text-anchor="start" font-weight="400" letter-spacing="0">已装载上下文、已花预算</text>
+<text x="1369" y="281" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="11.4" fill="#546e7a" text-anchor="start" font-weight="400" letter-spacing="0">任务结束即清空</text>
+<text x="1369" y="298" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="11.4" fill="#546e7a" text-anchor="start" font-weight="400" letter-spacing="0">唯一对模型可见的一层</text>
+<line x1="1369" y1="363" x2="1619" y2="363" stroke="#eef2f5" stroke-width="1"/>
+<text x="1369" y="383" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.9" fill="#78909c" text-anchor="start" font-weight="400" letter-spacing="0">写：抽取器 + 检索回填</text>
+<text x="1369" y="401" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.9" fill="#78909c" text-anchor="start" font-weight="400" letter-spacing="0">读：EVOC</text>
+<rect x="270.8" y="457.5" width="318.5" height="25" rx="12.5" fill="#ffffff" stroke="#37474f" stroke-width="1.2" opacity="0.95"/><text x="430" y="474.5" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="12.5" fill="#37474f" text-anchor="middle" font-weight="700" letter-spacing="0">❷ 两套出处契约：知识靠 doc_id，记忆靠 source</text>
+<rect x="61" y="497" width="769" height="200" rx="12" fill="#e8eaf6" stroke="#3949ab" stroke-width="1.4" opacity="0.95"/>
+<text x="83" y="527" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="13.6" fill="#3949ab" text-anchor="start" font-weight="700" letter-spacing="0">知识条目契约 · Knowledge Record</text>
+<text x="83" y="545" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="11.4" fill="#5a6b7b" text-anchor="start" font-weight="400" letter-spacing="0">每一条必须能定位到「哪份文档的哪一节、哪个版本」。</text>
+<text x="83" y="561" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="11.4" fill="#5a6b7b" text-anchor="start" font-weight="400" letter-spacing="0">权威等级决定它在冲突时能不能压过记忆。</text>
+<rect x="83" y="594" width="59.632" height="22" rx="11" fill="#ffffff" stroke="#3949ab" stroke-width="1" opacity="0.95"/>
+<text x="112.816" y="609" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="11.2" fill="#3949ab" text-anchor="middle" font-weight="600" letter-spacing="0">doc_id</text>
+<rect x="152.632" y="594" width="66.8" height="22" rx="11" fill="#ffffff" stroke="#3949ab" stroke-width="1" opacity="0.95"/>
+<text x="186.032" y="609" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="11.2" fill="#3949ab" text-anchor="middle" font-weight="600" letter-spacing="0">章节锚点</text>
+<rect x="229.43200000000002" y="594" width="66.8" height="22" rx="11" fill="#ffffff" stroke="#3949ab" stroke-width="1" opacity="0.95"/>
+<text x="262.832" y="609" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="11.2" fill="#3949ab" text-anchor="middle" font-weight="600" letter-spacing="0">文档版本</text>
+<rect x="306.232" y="594" width="85.616" height="22" rx="11" fill="#ffffff" stroke="#3949ab" stroke-width="1" opacity="0.95"/>
+<text x="349.04" y="609" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="11.2" fill="#3949ab" text-anchor="middle" font-weight="600" letter-spacing="0">生效 / 失效</text>
+<rect x="401.848" y="594" width="66.8" height="22" rx="11" fill="#ffffff" stroke="#3949ab" stroke-width="1" opacity="0.95"/>
+<text x="435.248" y="609" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="11.2" fill="#3949ab" text-anchor="middle" font-weight="600" letter-spacing="0">权威等级</text>
+<text x="83" y="683" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.9" fill="#78909c" text-anchor="start" font-weight="400" letter-spacing="0">没有 doc_id 的知识不允许入库 —— 检索时也无法回引原文。</text>
+<rect x="870" y="497" width="769" height="200" rx="12" fill="#e9f5ea" stroke="#2e7d32" stroke-width="1.4" opacity="0.95"/>
+<text x="892" y="527" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="13.6" fill="#2e7d32" text-anchor="start" font-weight="700" letter-spacing="0">记忆条目契约 · Memory Record</text>
+<text x="892" y="545" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="11.4" fill="#5a6b7b" text-anchor="start" font-weight="400" letter-spacing="0">每一条必须能回答「谁说的、多可信、现在还成立吗」。</text>
+<text x="892" y="561" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="11.4" fill="#5a6b7b" text-anchor="start" font-weight="400" letter-spacing="0">置信度会衰减，冲突悬而未决时不许覆盖旧条目。</text>
+<rect x="892" y="594" width="59.632" height="22" rx="11" fill="#ffffff" stroke="#2e7d32" stroke-width="1" opacity="0.95"/>
+<text x="921.816" y="609" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="11.2" fill="#2e7d32" text-anchor="middle" font-weight="600" letter-spacing="0">source</text>
+<rect x="961.6320000000001" y="594" width="84.72" height="22" rx="11" fill="#ffffff" stroke="#2e7d32" stroke-width="1" opacity="0.95"/>
+<text x="1003.9920000000001" y="609" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="11.2" fill="#2e7d32" text-anchor="middle" font-weight="600" letter-spacing="0">confidence</text>
+<rect x="1056.352" y="594" width="72.17599999999999" height="22" rx="11" fill="#ffffff" stroke="#2e7d32" stroke-width="1" opacity="0.95"/>
+<text x="1092.44" y="609" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="11.2" fill="#2e7d32" text-anchor="middle" font-weight="600" letter-spacing="0">validity</text>
+<rect x="892" y="622" width="65.904" height="22" rx="11" fill="#ffffff" stroke="#2e7d32" stroke-width="1" opacity="0.95"/>
+<text x="924.952" y="637" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="11.2" fill="#2e7d32" text-anchor="middle" font-weight="600" letter-spacing="0">version</text>
+<rect x="967.904" y="622" width="104.432" height="22" rx="11" fill="#ffffff" stroke="#2e7d32" stroke-width="1" opacity="0.95"/>
+<text x="1020.12" y="637" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="11.2" fill="#2e7d32" text-anchor="middle" font-weight="600" letter-spacing="0">usage 使用痕迹</text>
+<rect x="1082.336" y="622" width="72.17599999999999" height="22" rx="11" fill="#ffffff" stroke="#2e7d32" stroke-width="1" opacity="0.95"/>
+<text x="1118.424" y="637" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="11.2" fill="#2e7d32" text-anchor="middle" font-weight="600" letter-spacing="0">conflict</text>
+<text x="892" y="683" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.9" fill="#78909c" text-anchor="start" font-weight="400" letter-spacing="0">没有 source 的记忆不允许入库 —— 无来源不入库，是写门的唯一硬门槛。</text>
+<rect x="287.0" y="717.5" width="286.0" height="25" rx="12.5" fill="#ffffff" stroke="#37474f" stroke-width="1.2" opacity="0.95"/><text x="430" y="734.5" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="12.5" fill="#37474f" text-anchor="middle" font-weight="700" letter-spacing="0">❸ 通道：读有门 · 写有门 · 导入只有人工</text>
+<text x="44" y="812" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="12" fill="#1565c0" text-anchor="middle" font-weight="700" letter-spacing="0.6" transform="rotate(-90 44 812)">读路径 · READ</text>
+<rect x="61" y="765" width="250" height="90" rx="10" fill="#ffffff" stroke="#1565c0" stroke-width="1.8" filter="url(#sh)"/>
+<rect x="61" y="765" width="4.5" height="90" rx="2" fill="#1565c0"/>
+<text x="186.0" y="797" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="14.2" fill="#16212e" text-anchor="middle" font-weight="700" letter-spacing="0">检索门</text>
+<text x="186.0" y="815" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.9" fill="#8fa0ad" text-anchor="middle" font-weight="500" letter-spacing="0">RetrievalGate</text>
+<text x="186.0" y="839" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.9" fill="#5a6b7b" text-anchor="middle" font-weight="400" letter-spacing="0">先过门，再动算力</text>
+<path d="M 319,810.0 L 385,810.0" fill="none" stroke="#5b6b7c" stroke-width="1.7" marker-end="url(#ar)"/>
+<rect x="393" y="765" width="250" height="90" rx="10" fill="#ffffff" stroke="#1565c0" stroke-width="1.8" filter="url(#sh)"/>
+<rect x="393" y="765" width="4.5" height="90" rx="2" fill="#1565c0"/>
+<text x="518.0" y="797" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="14.2" fill="#16212e" text-anchor="middle" font-weight="700" letter-spacing="0">多路召回</text>
+<text x="518.0" y="815" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.9" fill="#8fa0ad" text-anchor="middle" font-weight="500" letter-spacing="0">向量 · 图多跳</text>
+<text x="518.0" y="839" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.9" fill="#5a6b7b" text-anchor="middle" font-weight="400" letter-spacing="0">规则 · 全文编号</text>
+<path d="M 651,810.0 L 717,810.0" fill="none" stroke="#5b6b7c" stroke-width="1.7" marker-end="url(#ar)"/>
+<rect x="725" y="765" width="250" height="90" rx="10" fill="#ffffff" stroke="#1565c0" stroke-width="1.8" filter="url(#sh)"/>
+<rect x="725" y="765" width="4.5" height="90" rx="2" fill="#1565c0"/>
+<text x="850.0" y="797" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="14.2" fill="#16212e" text-anchor="middle" font-weight="700" letter-spacing="0">合并去重</text>
+<text x="850.0" y="815" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.9" fill="#8fa0ad" text-anchor="middle" font-weight="500" letter-spacing="0">多源同一事实</text>
+<text x="850.0" y="839" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.9" fill="#5a6b7b" text-anchor="middle" font-weight="400" letter-spacing="0">按来源权威度取舍</text>
+<path d="M 983,810.0 L 1049,810.0" fill="none" stroke="#5b6b7c" stroke-width="1.7" marker-end="url(#ar)"/>
+<rect x="1057" y="765" width="250" height="90" rx="10" fill="#ffffff" stroke="#1565c0" stroke-width="1.8" filter="url(#sh)"/>
+<rect x="1057" y="765" width="4.5" height="90" rx="2" fill="#1565c0"/>
+<text x="1182.0" y="797" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="14.2" fill="#16212e" text-anchor="middle" font-weight="700" letter-spacing="0">覆盖率计算</text>
+<text x="1182.0" y="815" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.9" fill="#8fa0ad" text-anchor="middle" font-weight="500" letter-spacing="0">命中 / 未知项</text>
+<text x="1182.0" y="839" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.9" fill="#5a6b7b" text-anchor="middle" font-weight="400" letter-spacing="0">回给 EVOC 算账</text>
+<path d="M 1315,810.0 L 1381,810.0" fill="none" stroke="#5b6b7c" stroke-width="1.7" marker-end="url(#ar)"/>
+<rect x="1389" y="765" width="250" height="90" rx="10" fill="#ffffff" stroke="#1565c0" stroke-width="1.8" filter="url(#sh)"/>
+<rect x="1389" y="765" width="4.5" height="90" rx="2" fill="#1565c0"/>
+<text x="1514.0" y="797" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="14.2" fill="#16212e" text-anchor="middle" font-weight="700" letter-spacing="0">回填工作记忆</text>
+<text x="1514.0" y="815" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.9" fill="#8fa0ad" text-anchor="middle" font-weight="500" letter-spacing="0">变成弹药</text>
+<text x="1514.0" y="839" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.9" fill="#5a6b7b" text-anchor="middle" font-weight="400" letter-spacing="0">带出处一起进上下文</text>
+<text x="320" y="880" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="11.3" fill="#64748b" text-anchor="start" font-weight="400" letter-spacing="0">外部知识库与语义记忆、程序记忆同时被召回；覆盖率按合并后的口径算，不是分库各算一遍。</text>
+<text x="44" y="952" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="12" fill="#006064" text-anchor="middle" font-weight="700" letter-spacing="0.6" transform="rotate(-90 44 952)">写路径 · WRITE</text>
+<rect x="61" y="905" width="250" height="90" rx="10" fill="#ffffff" stroke="#006064" stroke-width="1.8" filter="url(#sh)"/>
+<rect x="61" y="905" width="4.5" height="90" rx="2" fill="#006064"/>
+<text x="186.0" y="937" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="14.2" fill="#16212e" text-anchor="middle" font-weight="700" letter-spacing="0">Distiller 候选</text>
+<text x="186.0" y="955" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.9" fill="#8fa0ad" text-anchor="middle" font-weight="500" letter-spacing="0">复盘产出</text>
+<text x="186.0" y="979" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.9" fill="#5a6b7b" text-anchor="middle" font-weight="400" letter-spacing="0">尚未入任何库</text>
+<path d="M 319,950.0 L 385,950.0" fill="none" stroke="#5b6b7c" stroke-width="1.7" marker-end="url(#ar)"/>
+<rect x="393" y="905" width="250" height="90" rx="10" fill="#ffffff" stroke="#006064" stroke-width="1.8" filter="url(#sh)"/>
+<rect x="393" y="905" width="4.5" height="90" rx="2" fill="#006064"/>
+<text x="518.0" y="937" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="14.2" fill="#16212e" text-anchor="middle" font-weight="700" letter-spacing="0">MemoryGate</text>
+<text x="518.0" y="955" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.9" fill="#8fa0ad" text-anchor="middle" font-weight="500" letter-spacing="0">来源 + 冲突</text>
+<text x="518.0" y="979" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.9" fill="#5a6b7b" text-anchor="middle" font-weight="400" letter-spacing="0">硬门槛</text>
+<path d="M 651,950.0 L 717,950.0" fill="none" stroke="#5b6b7c" stroke-width="1.7" marker-end="url(#ar)"/>
+<rect x="725" y="905" width="250" height="90" rx="10" fill="#ffffff" stroke="#006064" stroke-width="1.8" filter="url(#sh)"/>
+<rect x="725" y="905" width="4.5" height="90" rx="2" fill="#006064"/>
+<text x="850.0" y="937" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="14.2" fill="#16212e" text-anchor="middle" font-weight="700" letter-spacing="0">EvalGate</text>
+<text x="850.0" y="955" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.9" fill="#8fa0ad" text-anchor="middle" font-weight="500" letter-spacing="0">留出集</text>
+<text x="850.0" y="979" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.9" fill="#5a6b7b" text-anchor="middle" font-weight="400" letter-spacing="0">不达标不进</text>
+<path d="M 983,950.0 L 1049,950.0" fill="none" stroke="#5b6b7c" stroke-width="1.7" marker-end="url(#ar)"/>
+<rect x="1057" y="905" width="250" height="90" rx="10" fill="#ffffff" stroke="#006064" stroke-width="1.8" filter="url(#sh)"/>
+<rect x="1057" y="905" width="4.5" height="90" rx="2" fill="#006064"/>
+<text x="1182.0" y="937" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="14.2" fill="#16212e" text-anchor="middle" font-weight="700" letter-spacing="0">分流</text>
+<text x="1182.0" y="955" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.9" fill="#8fa0ad" text-anchor="middle" font-weight="500" letter-spacing="0">Facts / Rules / Policy</text>
+<text x="1182.0" y="979" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.9" fill="#5a6b7b" text-anchor="middle" font-weight="400" letter-spacing="0">按类型投向不同库</text>
+<path d="M 1315,950.0 L 1381,950.0" fill="none" stroke="#5b6b7c" stroke-width="1.7" marker-end="url(#ar)"/>
+<rect x="1389" y="905" width="250" height="90" rx="10" fill="#ffffff" stroke="#006064" stroke-width="1.8" filter="url(#sh)"/>
+<rect x="1389" y="905" width="4.5" height="90" rx="2" fill="#006064"/>
+<text x="1514.0" y="937" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="14.2" fill="#16212e" text-anchor="middle" font-weight="700" letter-spacing="0">版本化落库</text>
+<text x="1514.0" y="955" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.9" fill="#8fa0ad" text-anchor="middle" font-weight="500" letter-spacing="0">supersedes 链</text>
+<text x="1514.0" y="979" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="10.9" fill="#5a6b7b" text-anchor="middle" font-weight="400" letter-spacing="0">可回滚</text>
+<text x="320" y="1024" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="11.3" fill="#64748b" text-anchor="start" font-weight="400" letter-spacing="0">知识库不在这条线上 —— 它只走人工导入，不接受经验蒸馏写回；否则模型幻觉会直接污染权威资料。</text>
+<line x1="60" y1="1048" x2="1640" y2="1048" stroke="#e2e8f0" stroke-width="1"/>
+<text x="60" y="1076" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="12.6" fill="#0f172a" text-anchor="start" font-weight="600" letter-spacing="0">一句话：知识回答「别人已经写下来的」，记忆回答「我们自己亲历过的」。</text>
+<text x="60" y="1096" font-family='"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif' font-size="11.6" fill="#64748b" text-anchor="start" font-weight="400" letter-spacing="0">出处契约不同 → 入口不同、门不同、失效方式也不同。把它们塞进同一个圆柱，等于把审计线糊掉了。</text>
+</svg>

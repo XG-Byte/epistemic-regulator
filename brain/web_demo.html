@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>外置大脑 · 最小前端</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; }
+  textarea { width: 100%; height: 72px; font-size: 15px; padding: 8px; }
+  button { margin: 6px 8px 6px 0; padding: 8px 12px; cursor: pointer; }
+  .q { border: 1px solid #ddd; border-radius: 8px; padding: 12px; margin: 12px 0; }
+  .q b { display: block; margin-bottom: 8px; }
+  #answer { white-space: pre-wrap; background: #f6f8fa; padding: 12px; border-radius: 8px; }
+  .muted { color: #888; font-size: 13px; }
+</style>
+</head>
+<body>
+<h2>外置大脑 · 最小前端</h2>
+<p class="muted">先启动：python -m brain.server --real --port 8765 --samples 2</p>
+<textarea id="task">用20米篱笆围一块矩形菜地，最大面积是多少？</textarea>
+<div>
+  <button onclick="start()">开始思考</button>
+  <span id="status" class="muted"></span>
+</div>
+<div id="ask"></div>
+<div id="answer"></div>
+
+<script>
+const BASE = "http://127.0.0.1:8765";
+let taskId = null;
+let taskText = "";
+let pending = new Map();
+
+async function post(path, body) {
+  const r = await fetch(BASE + path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!r.ok) throw new Error(await r.text());
+  return await r.json();
+}
+
+async function start() {
+  taskText = document.getElementById("task").value.trim();
+  if (!taskText) return;
+  taskId = null;
+  pending = new Map();
+  document.getElementById("ask").innerHTML = "";
+  document.getElementById("answer").textContent = "";
+  await think();
+}
+
+async function think() {
+  document.getElementById("status").textContent = "思考中…";
+  const d = await post("/think", { task: taskText, task_id: taskId });
+  taskId = d.task_id;
+  document.getElementById("status").textContent = "";
+
+  if (d.kind === "answer") {
+    document.getElementById("ask").innerHTML = "";
+    document.getElementById("answer").textContent = d.text;
+    return;
+  }
+  renderAsk(d);
+}
+
+function renderAsk(d) {
+  const ask = document.getElementById("ask");
+  ask.innerHTML = "";
+  pending = new Map();
+
+  const p = document.createElement("p");
+  p.textContent = d.text;
+  ask.appendChild(p);
+
+  d.choices.forEach((ch) => {
+    const box = document.createElement("div");
+    box.className = "q";
+    const title = document.createElement("b");
+    title.textContent = ch.question;
+    box.appendChild(title);
+
+    ch.options.forEach((opt) => {
+      const btn = document.createElement("button");
+      btn.textContent = opt;
+      btn.onclick = async () => {
+        pending.set(ch.constraint_id, opt);
+        box.querySelectorAll("button").forEach((b) => (b.disabled = true));
+        if (pending.size < d.choices.length) return;
+        for (const [cid, val] of pending) {
+          await post("/feedback", {
+            task_id: taskId,
+            constraint_id: cid,
+            choice: val,
+          });
+        }
+        await think();
+      };
+      box.appendChild(btn);
+    });
+    ask.appendChild(box);
+  });
+}
+</script>
+</body>
+</html>
