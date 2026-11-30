@@ -1,5 +1,8 @@
 ﻿# Epistemic Regulator（认知调节器） <sub>v1.0.0</sub>
 
+[![secret scan](https://github.com/XG-Byte/epistemic-regulator/actions/workflows/secrets.yml/badge.svg)](https://github.com/XG-Byte/epistemic-regulator/actions/workflows/secrets.yml)
+[![Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+
 > **这是一个完全不依赖特定大模型的本地认知控制内核。**
 >
 > LLM 只是它调度的一个执行器：换 DeepSeek、换本地模型、甚至换成一个模板函数，
