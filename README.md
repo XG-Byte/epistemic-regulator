@@ -1,5 +1,7 @@
 ﻿# Epistemic Regulator（认知调节器） <sub>v1.0.0</sub>
 
+[English](README.en.md) | **中文**
+
 [![secret scan](https://github.com/XG-Byte/epistemic-regulator/actions/workflows/secrets.yml/badge.svg)](https://github.com/XG-Byte/epistemic-regulator/actions/workflows/secrets.yml)
 [![Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
