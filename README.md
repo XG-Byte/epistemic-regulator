@@ -89,6 +89,29 @@ python -m unittest discover -s tests -t .              # 6
 
 ---
 
+## 评测：缺口分型到底值不值
+
+不是靠说的。`eval/` 里有一套可复现的对照实验（合成任务、固定种子、不调模型）：
+
+| 严重度 | **ours** coverage | no_repair | scalar_rag | **ours** fabrication |
+|---|---|---|---|---|
+| 0.2 | **1.000** | 0.953 | 0.833 | 0.000 |
+| 0.6 | **0.912** | 0.498 | 0.333 | 0.000 |
+| 1.0 | **0.796** | 0.167 | 0.000 | 0.000 |
+
+问题 need 占比从 0 拉到 100%，`ours` 只从 1.000 掉到 0.796，且**编造恒为 0**；
+`scalar_rag` 的覆盖率只能靠编造换来（严重度 1.0 时 100% 编造）。
+
+```bash
+python eval/run.py --tasks 200   # → eval/out/metrics.csv
+python eval/plot.py              # → eval/out/fig{1,2,3}-*.png
+```
+
+**这是机制验证，不是 benchmark**：数据是合成的，只受控一个变量「缺口类型」；
+五条边界写在 [eval/README.md](eval/README.md#5-五条边界别跳过)。
+
+---
+
 ## 安全链路：每一环都能拒绝
 
 ```

@@ -50,7 +50,7 @@ credentials*
 # ---------- 日志与产物 ----------
 *.log
 logs/
-out/
+/out/
 output/
 artifacts/
 *.tmp
@@ -107,3 +107,7 @@ _attic/
 *.docx
 *.mp4
 *.mov
+
+# 评测产物要入库：图与 CSV 是结论的载体，别人要能直接看
+!eval/out/
+!eval/out/**
