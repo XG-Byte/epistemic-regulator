@@ -79,10 +79,11 @@ class KnowledgeRefresher:
     """
 
     def __init__(self, external: Verifier, knowledge: KnowledgeStore,
-                 policy: TrustPolicy | None = None):
+                 policy: TrustPolicy | None = None, ledger=None):
         self.external = external
         self.knowledge = knowledge
         self.policy = policy            # 来源信任门；None = 不启用（旧行为）
+        self.ledger = ledger            # 后果账本：知识被替代时，标记依赖它的答案
         self.last_verdict = ""          # accept / refuse / none
         self.last_reason = ""
 
@@ -143,6 +144,10 @@ class KnowledgeRefresher:
             result.is_updated = False
             result.note = "知识库里找不到原条目，未入库"
             return result
+        # 后果传播：这条锚点被改写了 -> 依赖它的历史答案标为 stale
+        anchor_ref = format_ref(doc_id, section, claim)
+        if self.ledger is not None:
+            self.ledger.invalidate([anchor_ref])
         return VerificationResult(
             is_updated=True, new_content=result.new_content,
             new_ref="%s@%s" % (format_ref(doc_id, section, claim), new_version),

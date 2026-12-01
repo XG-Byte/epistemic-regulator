@@ -9,6 +9,7 @@ from constraint_extractor import (Constraint, ConstraintExtractor,
 from evoc_engine import Action, Environment, EVOCEngine, format_diagnosis
 
 from .assumptions import audit_answer, high_impact_assumptions
+from .consequence import ConsequenceLedger
 from .coverage import GapKind
 from .distiller import FeedbackDistiller
 from .dualstore import KnowledgeStore, MemoryStore
@@ -91,6 +92,9 @@ class ExternalBrain:
                              self.knowledge_store))
         self.last_coverage = None
         self.last_bundle = None
+        self.consequence = ConsequenceLedger()   # 答案 -> 凭据 的依赖账本
+        self.last_reopened: list[int] = []       # 本轮被翻出来的失效答案
+
         self.last_diagnosis = ""
         self.meta = metacognition or MetaCognition(self.store)
         self.sensitivity_producer = (sensitivity_producer
@@ -147,6 +151,21 @@ class ExternalBrain:
         self.pipeline = pipeline
         return self._think(task, env, engine, pipeline, dry_run,
                            task_id or "")
+
+    def _record_dependencies(self, task: str, text: str) -> None:
+        """把「这个答案用了哪些凭据回答了哪些 need」写进后果账本。"""
+        bundle = self.last_bundle
+        if bundle is None or not bundle.hits:
+            return
+        refs, needs = [], []
+        for hit in bundle.hits:
+            item = hit.item
+            ref = getattr(item, "ref", "") or getattr(item, "key", "")
+            for need in (hit.needs or ()):
+                refs.append(str(ref))
+                needs.append(str(need))
+        if refs:
+            self.consequence.record(task, text, refs, needs)
 
     def _think(self, task: str, env: Environment, engine: EVOCEngine,
                pipeline: ConstraintPipeline, dry_run: bool = False,
@@ -256,6 +275,9 @@ class ExternalBrain:
         bundle = self.retriever.retrieve(needs)
         self.last_bundle = bundle
         self.last_coverage = bundle.coverage
+        # 后果传播：这些 need 以前答过、而所依赖的知识已经被改写 -> 翻出来
+        self.last_reopened = [a.answer_id for a in
+                              self.consequence.stale([n.key for n in bundle.needs])]
         self.last_diagnosis = format_diagnosis(
             bundle.coverage, has_tool=self.verifier is not None)
         if self.last_diagnosis:
@@ -428,7 +450,9 @@ class ExternalBrain:
                       "coverage": bundle.coverage.as_dict(),
                       "diagnosis": self.last_diagnosis,
                       "candidate_but_filtered":
-                          bundle.candidate_but_filtered})
+                          bundle.candidate_but_filtered,
+                      "reopened": self.last_reopened})
+        self._record_dependencies(task, text)
         return BrainOutput("answer", text, [c.text for c in roots],
                            [e["text"] for e in evidence],
                            engine.state.spent_c)
