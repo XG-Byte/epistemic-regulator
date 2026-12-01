@@ -137,6 +137,36 @@ def run_arm(arm: str, spec) -> dict:
                     continue
             break
 
+        if arm == "repair_scalar":
+            # 消融臂：「有同样的修复回路，但没有类型信息」。
+            # 它知道还有多少 need 没答（标量），却不知道该修哪个、该用哪种动作，
+            # 于是只能按固定顺序盲试：放宽检索 -> 重验证 -> 问人。
+            # 这正是「分型」要解决的那一刀 —— 用它来隔离「修复回路」本身的贡献。
+            if threshold > RELAXED_THRESHOLD:
+                threshold = RELAXED_THRESHOLD
+                budget.take(COST_RETRIEVE)
+                continue
+            expired_any = [h for h in bundle.diagnostics.get("candidate_but_filtered", [])
+                           if h.get("reason") == "expired"]
+            if expired_any and budget.tools < MAX_TOOL:
+                cand = expired_any[0]
+                label = dict(spec.needs).get(cand["need"], cand["need"])
+                refresher = KnowledgeRefresher(EvalVerifier(spec.fresh_text), k)
+                result = refresher.verify(label, cand["ref"])
+                budget.tools += 1
+                budget.take(COST_TOOL)
+                if result.is_updated:
+                    fixed.add(cand["need"])
+                continue
+            if budget.asks < MAX_ASKS:
+                target = next(iter(gap), None)          # 盲选：不问类型
+                if target:
+                    budget.asks += 1
+                    budget.take(COST_ASK)
+                    answered_by_user.add(target)
+                    continue
+            break
+
         # ---- ours ----
         # 主导动作不可用时按 tool -> retrieve -> ask 回退；
         # 「主导缺口」只决定优先级，不该因为某一类动作耗尽就放弃其它能修的地方。
