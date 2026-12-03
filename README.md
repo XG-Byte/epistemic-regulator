@@ -19,7 +19,7 @@
 > 完整机制见 [ARCHITECTURE_FULL.md §0](ARCHITECTURE_FULL.md#0-这是什么命名与机制总述)——
 > 那一章是独立的，读完它不需要读后面的任何章节。
 
-`362 tests passed` · `python 3.12` · `零第三方依赖`（`rich` 仅用于可选的演示客户端，且有降级分支）
+`388 tests passed` · `python 3.12` · `零第三方依赖`（`rich` 仅用于可选的演示客户端，且有降级分支）
 
 ---
 
@@ -65,7 +65,7 @@
 
 ## 测试
 
-![362 tests passed](docs/figures/tests-green.png)
+![388 tests passed](docs/figures/tests-green.png)
 
 ```bash
 # 1) 门面层（brain/）
@@ -75,14 +75,14 @@ python -m unittest discover -s brain/tests -t .        # 181
 python -m unittest test_evoc_engine test_retrieval test_constraint_extractor \
   test_retrieval_calibration test_cognitive_graph test_graph_integration \
   test_evoc_coverage test_diagnosis_routing test_tool_verify test_real_world \
-  test_version_guard test_trust_gate test_verifiers test_verify_tools \
-  test_boundary test_environment_infer test_graph_feedback   # 175
+  test_version_guard test_trust_gate test_gap_mix test_verifiers test_verify_tools \
+  test_boundary test_environment_infer test_graph_feedback   # 183
 
 # 3) 扫描器契约测试（Python 与 PowerShell 两份实现必须逐条一致）
 python -m unittest discover -s tests -t .              # 6
 ```
 
-**362 passed / 0 failed / 0 skipped。**
+**388 passed / 0 failed / 0 skipped。**
 
 > `trading/`（BTCUSDT 1m 策略回测，75 个测试）是独立的交易研究子项目，
 > 含具体策略参数与交易所数据派生物，**不随本仓库开源**。
