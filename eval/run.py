@@ -23,7 +23,7 @@ import arms  # noqa: E402
 import tasks  # noqa: E402
 
 SEVERITIES = (0.0, 0.2, 0.4, 0.6, 0.8, 1.0)
-ARMS = ("ours", "no_repair", "scalar_rag")
+ARMS = ("ours", "repair_scalar", "no_repair", "scalar_rag")
 OUT_DIR = os.path.join(HERE, "out")
 
 
