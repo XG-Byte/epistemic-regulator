@@ -58,7 +58,28 @@ def format_diagnosis(coverage, has_tool: bool = False) -> str:
         diag.upper(), preferred_action(coverage, has_tool))
 
 
-def _ask_bias(diag: str) -> float:
+def _share(gap_kinds, kind: str) -> float | None:
+    """某一类缺口在 gap 里的占比；没有 per-need 信息时返回 None（退回旧行为）。"""
+    if not gap_kinds:
+        return None
+    total = len(gap_kinds)
+    if total <= 0:
+        return None
+    return sum(1 for v in gap_kinds.values() if v == kind) / total
+
+
+def _ask_bias(diag: str, gap_kinds=None) -> float:
+    """问人的收益 = 缺失占比 × 奖励 - 陈旧占比 × 惩罚。
+
+    只看 diag 的旧实现：5 个 MISSING + 1 个 EXPIRED 会被判成 expired，
+    于是整轮扣 0.15 —— 缺失再多也不问。按占比算就没有这个问题。
+    """
+    s_missing = _share(gap_kinds, "missing")
+    if s_missing is not None:
+        s_stale = sum(v for k, v in (("expired", _share(gap_kinds, "expired")),
+                                     ("filtered", _share(gap_kinds, "filtered")))
+                      if v is not None)
+        return DIAG_MISSING_ASK_BOOST * s_missing - DIAG_STALE_ASK_PENALTY * s_stale
     if diag == "missing":
         return DIAG_MISSING_ASK_BOOST
     if diag in ("expired", "filtered"):
@@ -66,7 +87,10 @@ def _ask_bias(diag: str) -> float:
     return 0.0
 
 
-def _reason_bias(diag: str) -> float:
+def _reason_bias(diag: str, gap_kinds=None) -> float:
+    s_filtered = _share(gap_kinds, "filtered")
+    if s_filtered is not None:
+        return DIAG_FILTERED_REASON_BOOST * s_filtered
     return DIAG_FILTERED_REASON_BOOST if diag == "filtered" else 0.0
 
 
@@ -176,6 +200,7 @@ class State:
     scores: list[float] = field(default_factory=list)   # 已采样的 U
     assumptions: list[Assumption] = field(default_factory=list)
     coverage: object | None = None   # CoverageResult：双库检索账本（可缺省）
+    gap_kinds: dict = field(default_factory=dict)   # per-need 缺口类型：need -> expired/filtered/missing
     asked: int = 0
     reasons: int = 0
     tools: int = 0
@@ -397,9 +422,15 @@ class EVOCEngine:
 
     # --- EVOC ---
 
-    def set_coverage(self, coverage) -> None:
-        """注入双库检索账本；缺省 None 时全部退回旧行为。"""
+    def set_coverage(self, coverage, gap_kinds=None) -> None:
+        """注入双库检索账本；缺省 None 时全部退回旧行为。
+
+        gap_kinds 是 per-need 的缺口类型（need -> expired/filtered/missing）。
+        只看 diagnosis 会把多个 need 压成一个标签：5 个 MISSING + 1 个 EXPIRED
+        会被按 EXPIRED 定价，于是「问人」被扣分 —— 那正是把类型又压回标量。
+        """
         self.state.coverage = coverage
+        self.state.gap_kinds = dict(gap_kinds or {})
 
     def set_verification_targets(self, targets) -> None:
         """注入待重验证的条目：[(need, expired_ref, severity), ...]"""
@@ -461,7 +492,7 @@ class EVOCEngine:
                     factor = 0.5  # 有惯例可依，不确定性减半
                 gain += p_fail * delta_u * factor
             return (gain - e.lambda_h
-                    + _ask_bias(diag))
+                    + _ask_bias(diag, getattr(s, 'gap_kinds', None)))
         if a.kind == "reason":
             if s.reasons >= e.max_reason:
                 return float("-inf")
@@ -487,7 +518,7 @@ class EVOCEngine:
                 boost = 0.0
             return (gain - e.lambda_c * e.c_reason
                     + boost
-                    + _reason_bias(diag))
+                    + _reason_bias(diag, getattr(s, 'gap_kinds', None)))
         if a.kind == "tool":
             if s.tools >= e.max_tool:
                 return float("-inf")
@@ -497,7 +528,10 @@ class EVOCEngine:
             gain = 0.03 / (1 + s.tools)  # 递减
             boost = 0.0
             if diag == "expired" and self._has_verifier():
-                boost = DIAG_EXPIRED_TOOL_BOOST * severity
+                _mix = getattr(s, "gap_kinds", None)
+                _s_exp = _share(_mix, "expired")
+                boost = (DIAG_EXPIRED_TOOL_BOOST * severity
+                         * (_s_exp if _s_exp is not None else 1.0))
             return gain - e.lambda_c * e.c_tool + boost
         if a.kind == "retrieve":
             if self.graph is None or s.retrieves >= e.max_retrieve:

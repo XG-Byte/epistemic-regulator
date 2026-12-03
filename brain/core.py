@@ -302,7 +302,8 @@ class ExternalBrain:
         # 只有双库真正部署过，才让覆盖率参与决策；空库不等于「缺知识」，
         # 否则全新安装的 brain 会对每个任务都先问一句。
         if gate_active:
-            engine.set_coverage(bundle.coverage)
+            engine.set_coverage(bundle.coverage,
+                               bundle.diagnostics.get("gap_kinds"))
         # 两库零命中 → 直接问，不跑采样/推理（推理没有依据，纯烧钱）。
         # 但只有「真的没有」才这样；过期 / 没过门槛说明东西是有的，
         # 该让 EVOC 走 tool / reason / retrieve 去修，而不是回头问人。
