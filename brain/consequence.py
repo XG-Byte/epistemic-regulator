@@ -39,7 +39,28 @@ CREATE TABLE IF NOT EXISTS deps (
 );
 CREATE INDEX IF NOT EXISTS idx_deps_ref ON deps(ref);
 CREATE INDEX IF NOT EXISTS idx_deps_need ON deps(need);
+CREATE TABLE IF NOT EXISTS source_events (
+    event_id   INTEGER PRIMARY KEY AUTOINCREMENT,
+    source     TEXT NOT NULL,
+    kind       TEXT NOT NULL,          -- invalidated | confirmed
+    ref        TEXT NOT NULL DEFAULT '',
+    occurred_at REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_source_events ON source_events(source);
 """
+
+
+def _source_of(ref: str) -> str:
+    """`doc_id#chunk_01` -> `doc_id`；没有 # 时整串就是来源。"""
+    return str(ref or "").split("#", 1)[0].strip()
+
+
+@dataclass(frozen=True)
+class SourceStat:
+    source: str
+    used: int            # 有多少条答案依赖过它
+    invalidated: int     # 其中后来被判定失效的次数
+    score: float         # 1 - invalidated/used，越高越可信
 
 
 @dataclass(frozen=True)
@@ -103,7 +124,57 @@ class ConsequenceLedger:
                 "UPDATE answers SET status='stale' WHERE answer_id=? AND status='fresh'",
                 (aid,))
         self._con.commit()
+        # 来源可靠性：只记「因为这次变更而失效」这个独立事实，不做加权判断
+        for ref in sorted({str(r or "").strip() for r in refs} - {""}):
+            self.record_source_event(_source_of(ref), "invalidated", ref)
         return sorted(changed)
+
+    def record_source_event(self, source: str, kind: str, ref: str = "") -> None:
+        """只追加的来源事件。kind: invalidated | confirmed。"""
+        source = str(source or "").strip()
+        if not source:
+            return
+        self._con.execute(
+            "INSERT INTO source_events (source, kind, ref, occurred_at)"
+            " VALUES (?,?,?,?)",
+            (source, str(kind), str(ref or ""), time.time()))
+        self._con.commit()
+
+    def source_events(self, source: str | None = None) -> list[dict]:
+        if source is None:
+            rows = self._con.execute(
+                "SELECT * FROM source_events ORDER BY event_id").fetchall()
+        else:
+            rows = self._con.execute(
+                "SELECT * FROM source_events WHERE source=? ORDER BY event_id",
+                (str(source),)).fetchall()
+        return [dict(r) for r in rows]
+
+    def source_reliability(self) -> list[SourceStat]:
+        """来源可靠性 = 1 - 被判失效的答案数 / 依赖它的答案数。
+
+        信号是**独立的**（后来被推翻），不是模型自评；分数是聚合读出来的，
+        不落库、也不参与任何阈值 —— 避免静默漂移。
+        """
+        used: dict[str, set] = {}
+        for row in self._con.execute(
+                "SELECT DISTINCT answer_id, ref FROM deps WHERE ref<>''"):
+            src = _source_of(row["ref"])
+            if src:
+                used.setdefault(src, set()).add(int(row["answer_id"]))
+        bad: dict[str, int] = {}
+        for row in self._con.execute(
+                "SELECT source, COUNT(*) AS n FROM source_events "
+                "WHERE kind='invalidated' GROUP BY source"):
+            bad[str(row["source"])] = int(row["n"])
+        out = []
+        for src in sorted(set(used) | set(bad)):
+            u = len(used.get(src, ()))
+            b = bad.get(src, 0)
+            score = 1.0 if u == 0 else max(0.0, 1.0 - b / float(u))
+            out.append(SourceStat(source=src, used=u, invalidated=b,
+                                  score=round(score, 4)))
+        return out
 
     # ---- 读 ----
 
