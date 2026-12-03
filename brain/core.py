@@ -9,6 +9,7 @@ from constraint_extractor import (Constraint, ConstraintExtractor,
 from evoc_engine import Action, Environment, EVOCEngine, format_diagnosis
 
 from .assumptions import audit_answer, high_impact_assumptions
+from .assumptions import AssumptionLedger
 from .consequence import ConsequenceLedger
 from .coverage import GapKind
 from .distiller import FeedbackDistiller
@@ -94,6 +95,7 @@ class ExternalBrain:
         self.last_bundle = None
         self.consequence = ConsequenceLedger()   # 答案 -> 凭据 的依赖账本
         self.last_reopened: list[int] = []       # 本轮被翻出来的失效答案
+        self.assumption_ledger = AssumptionLedger()  # 答案 -> 假设（只记录，不判断失效）
 
         self.last_diagnosis = ""
         self.meta = metacognition or MetaCognition(self.store)
@@ -152,20 +154,23 @@ class ExternalBrain:
         return self._think(task, env, engine, pipeline, dry_run,
                            task_id or "")
 
-    def _record_dependencies(self, task: str, text: str) -> None:
-        """把「这个答案用了哪些凭据回答了哪些 need」写进后果账本。"""
+    def _record_dependencies(self, task: str, text: str, assumptions=None) -> int:
+        """登记「这个答案用了哪些凭据、依赖哪些假设」。返回 answer_id（0 表示未登记）。"""
         bundle = self.last_bundle
-        if bundle is None or not bundle.hits:
-            return
-        refs, needs = [], []
-        for hit in bundle.hits:
-            item = hit.item
-            ref = getattr(item, "ref", "") or getattr(item, "key", "")
-            for need in (hit.needs or ()):
-                refs.append(str(ref))
-                needs.append(str(need))
-        if refs:
-            self.consequence.record(task, text, refs, needs)
+        aid = 0
+        if bundle is not None and bundle.hits:
+            refs, needs = [], []
+            for hit in bundle.hits:
+                item = hit.item
+                ref = getattr(item, "ref", "") or getattr(item, "key", "")
+                for need in (hit.needs or ()):
+                    refs.append(str(ref))
+                    needs.append(str(need))
+            if refs:
+                aid = self.consequence.record(task, text, refs, needs)
+        # 假设照记，即使没有命中凭据 —— 它本身就是「我当时默认了什么」
+        self.assumption_ledger.record(aid, assumptions)
+        return aid
 
     def _think(self, task: str, env: Environment, engine: EVOCEngine,
                pipeline: ConstraintPipeline, dry_run: bool = False,
@@ -452,7 +457,7 @@ class ExternalBrain:
                       "candidate_but_filtered":
                           bundle.candidate_but_filtered,
                       "reopened": self.last_reopened})
-        self._record_dependencies(task, text)
+        self._record_dependencies(task, text, assumptions=default_assumptions)
         return BrainOutput("answer", text, [c.text for c in roots],
                            [e["text"] for e in evidence],
                            engine.state.spent_c)
