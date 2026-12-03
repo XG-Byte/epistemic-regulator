@@ -69,9 +69,9 @@
 
 ```bash
 # 1) 门面层（brain/）
-python -m unittest discover -s brain/tests -t .        # 181
+python -m unittest discover -s brain/tests -t .        # 199
 
-# 2) 引擎层（根目录 17 个模块）
+# 2) 引擎层（根目录 18 个模块）
 python -m unittest test_evoc_engine test_retrieval test_constraint_extractor \
   test_retrieval_calibration test_cognitive_graph test_graph_integration \
   test_evoc_coverage test_diagnosis_routing test_tool_verify test_real_world \
@@ -101,9 +101,11 @@ python -m unittest discover -s tests -t .              # 6
 
 **有修复回路 vs 没有**：严重度 1.0 时 0.796 vs 0.167 —— 差 4.8 倍。这是真实的收益。
 
-**分型 vs 盲选**：≤0.004，在噪声内。**即「按缺口类型选动作」在这套评测里没有可测量的贡献**，
-收益全部来自「有过期/被过滤的缺口能自动修好」这件事本身。
-不编造（fabrication=0）来自「无证据不作答」这条规则，而非分型。
+**分型 vs 盲选**：在宽松预算下没有差别（动作都能做完，顺序无关）；
+但在**稀缺预算**下（只够做一次动作）分型在每个严重度都高于盲选（+0.013 ~ +0.051）。
+**分型的价值是预算稀缺度的函数，不是普适的。**
+
+而当前实现（按主导类型）在高严重度下是错的：0.197 vs 盲选 0.316。
 
 为什么分型会失效：动作成本是唯一区分因素（`tool` 0.05 < `ask` 0.20），
 而「永远先做最便宜的可行动作」这个固定顺序，恰好等价于按类型选。

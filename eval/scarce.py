@@ -143,12 +143,15 @@ def run(arm: str, spec, askable: dict[str, bool]) -> dict:
                 action = "tool" if n_exp and tools < MAX_TOOL else ("retrieve" if n_ret else "stop")
         else:  # per_need：逐 need 统计后按「可修数 / 成本」贪心
             opts = []
+            # 价值 = 这一次动作能修好几个 / 成本。
+            # tool 一次只修一个（验证一条过期条目），ask 一次也只修一个；
+            # retrieve 放宽门槛一次能把所有被过滤项一起修好 —— 只有它是批量的。
             if n_exp and tools < MAX_TOOL and can_afford(arms.COST_TOOL):
-                opts.append((n_exp / arms.COST_TOOL, "tool"))
+                opts.append((1.0 / arms.COST_TOOL, "tool"))
             if n_ret and can_afford(arms.COST_RETRIEVE):
-                opts.append((n_fil / arms.COST_RETRIEVE, "retrieve"))
+                opts.append((float(n_fil) / arms.COST_RETRIEVE, "retrieve"))
             if n_ask and asks < MAX_ASKS and can_afford(arms.COST_ASK):
-                opts.append((n_ask / arms.COST_ASK, "ask"))
+                opts.append((1.0 / arms.COST_ASK, "ask"))
             action = max(opts)[1] if opts else "stop"
 
         if action == "tool":
