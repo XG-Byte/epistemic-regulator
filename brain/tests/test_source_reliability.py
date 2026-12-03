@@ -8,7 +8,8 @@
 """
 import unittest
 
-from brain.consequence import ConsequenceLedger, SourceStat, _source_of
+from brain.consequence import (MIN_USED, ConsequenceLedger, SourceStat,
+                               _source_of, summarize_reliability)
 
 
 class TestSourceOf(unittest.TestCase):
@@ -99,6 +100,46 @@ class TestReliability(unittest.TestCase):
     def test_returns_dataclass(self):
         self._use("doc_a#chunk_01")
         self.assertIsInstance(self.led.source_reliability()[0], SourceStat)
+
+
+class TestSnapshot(unittest.TestCase):
+    def _stat(self, source, used, score):
+        return SourceStat(source=source, used=used, invalidated=0, score=score)
+
+    def test_empty(self):
+        snap = summarize_reliability([])
+        self.assertEqual(snap["sources"], 0)
+        self.assertEqual(snap["verdict"], "没有任何来源数据")
+
+    def test_sample_too_small(self):
+        snap = summarize_reliability([self._stat("a", 2, 0.5),
+                                      self._stat("b", 3, 0.9)])
+        self.assertEqual(snap["usable"], 0)
+        self.assertIn("样本不足", snap["verdict"])
+
+    def test_all_perfect(self):
+        snap = summarize_reliability([self._stat("a", 20, 1.0),
+                                      self._stat("b", 20, 1.0)])
+        self.assertEqual(snap["min"], 1.0)
+        self.assertIn("全部满分", snap["verdict"])
+
+    def test_significant_difference(self):
+        snap = summarize_reliability([self._stat("old", 20, 0.4),
+                                      self._stat("new", 20, 1.0)])
+        self.assertAlmostEqual(snap["mean"], 0.7, places=4)
+        self.assertGreater(snap["stdev"], 0.05)
+        self.assertIn("显著差异", snap["verdict"])
+        self.assertEqual(snap["lowest"][0]["source"], "old")
+
+    def test_lowest_capped_at_five(self):
+        stats = [self._stat("s%d" % i, 20, 1.0 - i * 0.01) for i in range(9)]
+        snap = summarize_reliability(stats)
+        self.assertEqual(len(snap["lowest"]), 5)
+
+    def test_min_used_is_a_parameter(self):
+        stats = [self._stat("a", 3, 0.5)]
+        self.assertIn("样本不足", summarize_reliability(stats)["verdict"])
+        self.assertEqual(summarize_reliability(stats, min_used=3)["usable"], 1)
 
 
 if __name__ == "__main__":

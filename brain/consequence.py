@@ -74,6 +74,43 @@ class AnswerRecord:
     created_at: float
 
 
+# 样本量门槛：低于这个数不介入排序（一两次偶然失效不足以判断一个来源）
+MIN_USED = 10
+
+
+def summarize_reliability(stats, min_used: int = MIN_USED) -> dict:
+    """把来源分数汇总成一次快照，供灰度观测用（只读，不改任何行为）。
+
+    返回：sources / mean / stdev / min / usable（used >= min_used 的个数）
+          lowest（分数最低的 5 个） / verdict（人读的判语）
+    """
+    rows = list(stats)
+    n = len(rows)
+    if n == 0:
+        return {"sources": 0, "mean": None, "stdev": None, "min": None,
+                "usable": 0, "lowest": [], "verdict": "没有任何来源数据"}
+    scores = [float(getattr(r, "score", 0.0)) for r in rows]
+    mean = sum(scores) / n
+    var = sum((x - mean) ** 2 for x in scores) / n
+    usable = sum(1 for r in rows if int(getattr(r, "used", 0)) >= min_used)
+    lowest = sorted(rows, key=lambda r: float(getattr(r, "score", 0.0)))[:5]
+    if usable == 0:
+        verdict = "样本不足（没有来源达到 used>=%d），分数还不可信" % min_used
+    elif min(scores) >= 0.99:
+        verdict = "全部满分：used 还不够丰富，暂时没有学习信号"
+    elif var ** 0.5 < 0.05:
+        verdict = "分布集中（stdev<0.05）：差异不显著，先别接排序"
+    else:
+        verdict = "存在显著差异：可以进下一步（仍需 used 门槛 + 只做同分微调）"
+    return {"sources": n, "mean": round(mean, 4),
+            "stdev": round(var ** 0.5, 4), "min": round(min(scores), 4),
+            "usable": usable,
+            "lowest": [{"source": getattr(r, "source", ""),
+                        "score": float(getattr(r, "score", 0.0)),
+                        "used": int(getattr(r, "used", 0))} for r in lowest],
+            "verdict": verdict}
+
+
 class ConsequenceLedger:
     """答案 → 凭据 的依赖账本。"""
 
