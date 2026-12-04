@@ -71,7 +71,8 @@ class ExternalBrain:
                  memory_db: str = ":memory:",
                  retriever: DualStoreRetriever | None = None,
                  assume_stores_provisioned: bool | None = None,
-                 verifier=None):
+                 verifier=None,
+                 consequence_db: str = ":memory:"):
         self.store = Store(db_path)
         self.memory = memory or Memory(self.store)
         self.kb = knowledge or KnowledgeBase(self.store)
@@ -93,7 +94,7 @@ class ExternalBrain:
                              self.knowledge_store))
         self.last_coverage = None
         self.last_bundle = None
-        self.consequence = ConsequenceLedger()   # 答案 -> 凭据 的依赖账本
+        self.consequence = ConsequenceLedger(consequence_db)   # 答案 -> 凭据 的依赖账本
         self.last_reopened: list[int] = []       # 本轮被翻出来的失效答案
         self.assumption_ledger = AssumptionLedger()  # 答案 -> 假设（只记录，不判断失效）
 

@@ -19,7 +19,7 @@
 > 完整机制见 [ARCHITECTURE_FULL.md §0](ARCHITECTURE_FULL.md#0-这是什么命名与机制总述)——
 > 那一章是独立的，读完它不需要读后面的任何章节。
 
-`388 tests passed` · `python 3.12` · `零第三方依赖`（`rich` 仅用于可选的演示客户端，且有降级分支）
+`405 tests passed` · `python 3.12` · `零第三方依赖`（`rich` 仅用于可选的演示客户端，且有降级分支）
 
 ---
 
@@ -65,11 +65,11 @@
 
 ## 测试
 
-![388 tests passed](docs/figures/tests-green.png)
+![405 tests passed](docs/figures/tests-green.png)
 
 ```bash
 # 1) 门面层（brain/）
-python -m unittest discover -s brain/tests -t .        # 199
+python -m unittest discover -s brain/tests -t .        # 216
 
 # 2) 引擎层（根目录 18 个模块）
 python -m unittest test_evoc_engine test_retrieval test_constraint_extractor \
@@ -82,7 +82,7 @@ python -m unittest test_evoc_engine test_retrieval test_constraint_extractor \
 python -m unittest discover -s tests -t .              # 6
 ```
 
-**388 passed / 0 failed / 0 skipped。**
+**405 passed / 0 failed / 0 skipped。**
 
 > `trading/`（BTCUSDT 1m 策略回测，75 个测试）是独立的交易研究子项目，
 > 含具体策略参数与交易所数据派生物，**不随本仓库开源**。

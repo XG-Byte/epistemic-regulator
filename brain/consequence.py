@@ -39,7 +39,28 @@ CREATE TABLE IF NOT EXISTS deps (
 );
 CREATE INDEX IF NOT EXISTS idx_deps_ref ON deps(ref);
 CREATE INDEX IF NOT EXISTS idx_deps_need ON deps(need);
+CREATE TABLE IF NOT EXISTS source_events (
+    event_id   INTEGER PRIMARY KEY AUTOINCREMENT,
+    source     TEXT NOT NULL,
+    kind       TEXT NOT NULL,          -- invalidated | confirmed
+    ref        TEXT NOT NULL DEFAULT '',
+    occurred_at REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_source_events ON source_events(source);
 """
+
+
+def _source_of(ref: str) -> str:
+    """`doc_id#chunk_01` -> `doc_id`；没有 # 时整串就是来源。"""
+    return str(ref or "").split("#", 1)[0].strip()
+
+
+@dataclass(frozen=True)
+class SourceStat:
+    source: str
+    used: int            # 有多少条答案依赖过它
+    invalidated: int     # 其中后来被判定失效的次数
+    score: float         # 1 - invalidated/used，越高越可信
 
 
 @dataclass(frozen=True)
@@ -51,6 +72,43 @@ class AnswerRecord:
     needs: tuple[str, ...]
     status: str
     created_at: float
+
+
+# 样本量门槛：低于这个数不介入排序（一两次偶然失效不足以判断一个来源）
+MIN_USED = 10
+
+
+def summarize_reliability(stats, min_used: int = MIN_USED) -> dict:
+    """把来源分数汇总成一次快照，供灰度观测用（只读，不改任何行为）。
+
+    返回：sources / mean / stdev / min / usable（used >= min_used 的个数）
+          lowest（分数最低的 5 个） / verdict（人读的判语）
+    """
+    rows = list(stats)
+    n = len(rows)
+    if n == 0:
+        return {"sources": 0, "mean": None, "stdev": None, "min": None,
+                "usable": 0, "lowest": [], "verdict": "没有任何来源数据"}
+    scores = [float(getattr(r, "score", 0.0)) for r in rows]
+    mean = sum(scores) / n
+    var = sum((x - mean) ** 2 for x in scores) / n
+    usable = sum(1 for r in rows if int(getattr(r, "used", 0)) >= min_used)
+    lowest = sorted(rows, key=lambda r: float(getattr(r, "score", 0.0)))[:5]
+    if usable == 0:
+        verdict = "样本不足（没有来源达到 used>=%d），分数还不可信" % min_used
+    elif min(scores) >= 0.99:
+        verdict = "全部满分：used 还不够丰富，暂时没有学习信号"
+    elif var ** 0.5 < 0.05:
+        verdict = "分布集中（stdev<0.05）：差异不显著，先别接排序"
+    else:
+        verdict = "存在显著差异：可以进下一步（仍需 used 门槛 + 只做同分微调）"
+    return {"sources": n, "mean": round(mean, 4),
+            "stdev": round(var ** 0.5, 4), "min": round(min(scores), 4),
+            "usable": usable,
+            "lowest": [{"source": getattr(r, "source", ""),
+                        "score": float(getattr(r, "score", 0.0)),
+                        "used": int(getattr(r, "used", 0))} for r in lowest],
+            "verdict": verdict}
 
 
 class ConsequenceLedger:
@@ -103,7 +161,57 @@ class ConsequenceLedger:
                 "UPDATE answers SET status='stale' WHERE answer_id=? AND status='fresh'",
                 (aid,))
         self._con.commit()
+        # 来源可靠性：只记「因为这次变更而失效」这个独立事实，不做加权判断
+        for ref in sorted({str(r or "").strip() for r in refs} - {""}):
+            self.record_source_event(_source_of(ref), "invalidated", ref)
         return sorted(changed)
+
+    def record_source_event(self, source: str, kind: str, ref: str = "") -> None:
+        """只追加的来源事件。kind: invalidated | confirmed。"""
+        source = str(source or "").strip()
+        if not source:
+            return
+        self._con.execute(
+            "INSERT INTO source_events (source, kind, ref, occurred_at)"
+            " VALUES (?,?,?,?)",
+            (source, str(kind), str(ref or ""), time.time()))
+        self._con.commit()
+
+    def source_events(self, source: str | None = None) -> list[dict]:
+        if source is None:
+            rows = self._con.execute(
+                "SELECT * FROM source_events ORDER BY event_id").fetchall()
+        else:
+            rows = self._con.execute(
+                "SELECT * FROM source_events WHERE source=? ORDER BY event_id",
+                (str(source),)).fetchall()
+        return [dict(r) for r in rows]
+
+    def source_reliability(self) -> list[SourceStat]:
+        """来源可靠性 = 1 - 被判失效的答案数 / 依赖它的答案数。
+
+        信号是**独立的**（后来被推翻），不是模型自评；分数是聚合读出来的，
+        不落库、也不参与任何阈值 —— 避免静默漂移。
+        """
+        used: dict[str, set] = {}
+        for row in self._con.execute(
+                "SELECT DISTINCT answer_id, ref FROM deps WHERE ref<>''"):
+            src = _source_of(row["ref"])
+            if src:
+                used.setdefault(src, set()).add(int(row["answer_id"]))
+        bad: dict[str, int] = {}
+        for row in self._con.execute(
+                "SELECT source, COUNT(*) AS n FROM source_events "
+                "WHERE kind='invalidated' GROUP BY source"):
+            bad[str(row["source"])] = int(row["n"])
+        out = []
+        for src in sorted(set(used) | set(bad)):
+            u = len(used.get(src, ()))
+            b = bad.get(src, 0)
+            score = 1.0 if u == 0 else max(0.0, 1.0 - b / float(u))
+            out.append(SourceStat(source=src, used=u, invalidated=b,
+                                  score=round(score, 4)))
+        return out
 
     # ---- 读 ----
 
