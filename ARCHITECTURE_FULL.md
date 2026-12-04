@@ -232,6 +232,25 @@ score        = 1 - invalidated / used
 | 结论过期 | 依赖某条知识的答案 | `ConsequenceLedger`（本次） |
 | 假设失效 | 解法默认的前提 | `AssumptionLedger`（只记录） |
 
+### 0.6.3 内容去重：挡「换个 doc_id 再灌一遍」
+
+`DuplicateDocument` 只按 `(doc_id, section, version, claim_index)` 查重，
+挡不住同一份内容换个 `doc_id` 再入库 —— 而自动填充最常见的错误就是这个
+（同一页换个 URL 参数、同一份文档从两个渠道各抓一次）。
+
+```
+content_hash(text) = sha256(" ".join(text.split()))[:16]
+ingest() 时：同 hash 且 doc_id 不同的**有效**条目存在 -> DuplicateContent
+```
+
+两个刻意的边界：
+
+- **只拦不同 `doc_id`**：同一文档的分块、同内容的版本提升（v1→v2）都是合法操作；
+- **只拦仍有效的**：已失效的同内容条目不算重复（它已经不参与检索了）。
+
+归一化只抹空白差异（折叠连续空白 + 去首尾），不抹词间空格：
+「同一份内容」与「同一份 内容」是两个不同的串。
+
 ### 0.7 五条不变量
 
 1. **无来源不入库** —— 知识缺 `doc_id`、记忆缺 `source`，直接抛 `ProvenanceError`。

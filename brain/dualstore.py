@@ -12,6 +12,7 @@
 """
 from __future__ import annotations
 
+import hashlib
 import sqlite3
 import time
 from dataclasses import dataclass, field
@@ -69,6 +70,28 @@ def _next_version(versions: Iterable[str]) -> str:
     return "v%d" % ((max(nums) if nums else 0) + 1)
 
 
+# ---------------------------------------------------------------- 内容去重
+
+def content_hash(text: str) -> str:
+    """正文的稳定指纹：去空白差异后取 sha256 前 16 位。
+
+    用于拦「内容相同、doc_id 不同」的副本 —— DuplicateDocument 只按
+    (doc_id, section, version, claim) 查重，挡不住换个名字再灌一遍。
+    """
+    norm = " ".join(str(text or "").split())
+    return hashlib.sha256(norm.encode("utf-8")).hexdigest()[:16]
+
+
+class DuplicateContent(ProvenanceError):
+    """同一份内容已经以另一个 doc_id 在库里（且仍然有效）。"""
+
+    def __init__(self, existing_ref: str, digest: str):
+        self.existing_ref = existing_ref
+        self.digest = digest
+        super().__init__(
+            "重复内容：已存在于 %s（hash=%s）" % (existing_ref, digest))
+
+
 # ---------------------------------------------------------------- 知识库
 
 @dataclass(frozen=True)
@@ -92,6 +115,7 @@ class KnowledgeDoc:
     answers: tuple[str, ...] = ()
     claim_index: int = 1
     doc_version: str = ""                 # 2024-11 / 2021 / v2 …
+    content_hash: str = ""               # 正文指纹（用于跨 doc_id 去重）
 
     def __post_init__(self) -> None:
         if not str(self.doc_id).strip():
@@ -137,6 +161,7 @@ CREATE TABLE IF NOT EXISTS documents (
     version      TEXT NOT NULL,
     claim_index  INTEGER NOT NULL DEFAULT 1,
     doc_version  TEXT NOT NULL DEFAULT '',
+    content_hash TEXT NOT NULL DEFAULT '',
     text         TEXT NOT NULL,
     authority    INTEGER NOT NULL,
     effective_from REAL,
@@ -167,11 +192,13 @@ class KnowledgeStore:
         self._con.row_factory = sqlite3.Row
         self._con.executescript(_KNOWLEDGE_SCHEMA)
         _ensure_columns(self._con, "documents",
-                        {"doc_version": "TEXT NOT NULL DEFAULT ''"})
+                        {"doc_version": "TEXT NOT NULL DEFAULT ''",
+                         "content_hash": "TEXT NOT NULL DEFAULT ''"})
 
     # --- 写：唯一入口，且只追加 ---
 
-    def ingest(self, doc: KnowledgeDoc) -> KnowledgeDoc:
+    def ingest(self, doc: KnowledgeDoc,
+               allow_duplicate_content: bool = False) -> KnowledgeDoc:
         cur = self._con.execute(
             "SELECT 1 FROM documents WHERE doc_id=? AND section=? "
             "AND version=? AND claim_index=?",
@@ -180,12 +207,20 @@ class KnowledgeStore:
             raise DuplicateDocument(
                 "重复入库：%s / %s / %s / #%d" % (
                     doc.doc_id, doc.section, doc.version, doc.claim_index))
+        digest = content_hash(doc.text)
+        if not allow_duplicate_content:
+            # 只拦「同一个 doc_id 内部」的副本？
+            # 不是 —— 只拦**不同 doc_id** 的同内容副本。同一文档的分块、
+            # 或同内容的版本提升（v1 -> v2）都是合法操作，不该被内容规则挡。
+            same = self.find_by_content(digest, exclude_doc_id=doc.doc_id)
+            if same is not None:
+                raise DuplicateContent(same.ref, digest)
         self._con.execute(
             "INSERT INTO documents (doc_id, section, version, claim_index, "
-            "doc_version, text, authority, effective_from, effective_to, "
-            "answers, ingested_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+            "doc_version, content_hash, text, authority, effective_from, "
+            "effective_to, answers, ingested_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
             (doc.doc_id, doc.section, doc.version, int(doc.claim_index),
-             str(doc.doc_version or ""), doc.text, int(doc.authority),
+             str(doc.doc_version or ""), digest, doc.text, int(doc.authority),
              doc.effective_from, doc.effective_to, _pack(doc.answers),
              time.time()))
         self._con.commit()
@@ -265,6 +300,23 @@ class KnowledgeStore:
         row = max(rows, key=lambda r: _version_key(r["version"]))
         return self._row_to_doc(row)
 
+    def find_by_content(self, digest: str, now: float | None = None,
+                        exclude_doc_id: str | None = None
+                        ) -> KnowledgeDoc | None:
+        """按内容指纹找**仍有效**的条目；已失效的不算重复。
+
+        exclude_doc_id：跳过这个 doc_id 下的条目 —— 同一文档的分块/新版本
+        不该被当成「别人复制过来的副本」。
+        """
+        for row in self._con.execute(
+                "SELECT * FROM documents WHERE content_hash=?", (str(digest),)):
+            doc = self._row_to_doc(row)
+            if exclude_doc_id is not None and doc.doc_id == exclude_doc_id:
+                continue
+            if doc.is_effective(now):
+                return doc
+        return None
+
     def candidates(self, now: float | None = None) -> list[KnowledgeDoc]:
         return [d for d in self.documents() if d.is_effective(now)]
 
@@ -279,7 +331,8 @@ class KnowledgeStore:
             version=r["version"], authority=r["authority"],
             effective_from=r["effective_from"], effective_to=r["effective_to"],
             answers=_unpack(r["answers"]), claim_index=r["claim_index"],
-            doc_version=r["doc_version"])
+            doc_version=r["doc_version"],
+            content_hash=r["content_hash"])
 
     def close(self) -> None:
         self._con.close()
