@@ -274,7 +274,18 @@ def build_llm(meta=None):
         return None
 
 
-def main() -> int:
+def main(argv=None) -> int:
+    # --ledger PATH：把后果账本落到文件，供 tools/source_snapshot.py 观测
+    argv = list(sys.argv[1:] if argv is None else argv)
+    ledger_path = None
+    if "--ledger" in argv:
+        i = argv.index("--ledger")
+        if i + 1 < len(argv):
+            ledger_path = argv[i + 1]
+            del argv[i:i + 2]
+        else:
+            print("--ledger 需要一个路径")
+            return 2
     if not os.path.exists(TARGET):
         print("缺少演示文件：%s" % TARGET)
         return 1
@@ -291,7 +302,8 @@ def main() -> int:
     brain = ExternalBrain(
         db_path=":memory:", knowledge_store=knowledge,
         extractor=ConstraintExtractor(AuditMockLLM()),
-        verifier=verifier, answerer=answerer)
+        verifier=verifier, answerer=answerer,
+        consequence_db=(ledger_path or ":memory:"))
     answerer.brain = brain
 
     sessions = SessionStore()
@@ -395,6 +407,10 @@ def main() -> int:
     print("会话存储   :", sessions.turns("audit-001"), "条（只进 SessionStore）")
     print("记忆库条数 :", len(brain.memory_store), "（聊天原文不进记忆库）")
     brain.close()
+    if ledger_path:
+        print()
+        print("后果账本已写入：%s" % ledger_path)
+        print("查看灰度快照： python tools/source_snapshot.py %s" % ledger_path)
     return 0
 
 

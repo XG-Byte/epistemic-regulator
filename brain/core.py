@@ -95,6 +95,10 @@ class ExternalBrain:
         self.last_coverage = None
         self.last_bundle = None
         self.consequence = ConsequenceLedger(consequence_db)   # 答案 -> 凭据 的依赖账本
+        # 让重验证路径自动回灌后果账本：否则「来源可靠性」永远看不到 invalidate，
+        # 灰度观测会一直是满分（看起来像没问题，其实是没接线）。
+        if hasattr(self.verifier, "ledger") and getattr(self.verifier, "ledger", None) is None:
+            self.verifier.ledger = self.consequence
         self.last_reopened: list[int] = []       # 本轮被翻出来的失效答案
         self.assumption_ledger = AssumptionLedger()  # 答案 -> 假设（只记录，不判断失效）
 
