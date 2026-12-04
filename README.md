@@ -165,6 +165,10 @@ python eval/plot.py              # → eval/out/fig{1,2,3}-*.png
 # 真实业务演示：审计一个真有漏洞的脚本，并自动把过期的安全规范升级到最新版
 python demo_real_world.py
 
+# 灰度观测：把后果账本落盘，再看来源可靠性快照
+python demo_real_world.py --ledger ./state/consequence.db
+python tools/source_snapshot.py ./state/consequence.db
+
 # 单步原子回合（可复现、可审计）
 python -c "from brain.core import ExternalBrain; b = ExternalBrain(':memory:'); print(b.think('解释机会成本').text)"
 

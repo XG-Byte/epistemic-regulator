@@ -182,6 +182,28 @@ python tools/source_snapshot.py <consequence.db>
 | 分布集中（stdev<0.05） | 差异不显著 | 先别接排序 |
 | 存在显著差异 | 有长期低分的来源 | 可以进下一步（仍需 `used` 门槛 + 只做同分微调） |
 
+**怎么跑**
+
+```bash
+# 1) 用持久账本跑一次（默认 :memory:，跑完就没）
+python demo_real_world.py --ledger ./state/consequence.db
+
+# 2) 看快照
+python tools/source_snapshot.py ./state/consequence.db
+```
+
+第一次跑出来必然是：
+
+```
+来源数     : 1
+可用样本   : 0（used >= 10）
+判语       : 样本不足（没有来源达到 used>=10），分数还不可信
+```
+
+这是**正常的**——一次 demo 只产生一两条 `used`，远不够判断一个来源靠不靠谱。
+要让判语变成「存在显著差异」，得让同一个来源在真实任务里被反复用到、并且
+其中一部分被后续证据推翻。**在那之前，任何分数都是噪声。**
+
 **`used < 10` 不参与排序**：新来源被一两次偶然失效拉低，不足以判断它不可靠。
 这个门槛写成了 `MIN_USED` 常量，快照工具和未来的排序逻辑共用同一个值。
 
