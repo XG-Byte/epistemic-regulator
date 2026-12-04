@@ -40,6 +40,9 @@ KnowledgeDoc(..., doc_version="2024-11")
 
 ## 2. 同版本的内容修订一律拒绝 —— 需要 content_hash
 
+> **进度**：`content_hash` 与「跨 doc_id 内容去重」已完成（见 ARCHITECTURE §0.6.3）。
+> 剩余的「同版本内容修订 → 待人工确认队列」仍未做。
+
 **现状**：`KnowledgeRefresher._verdict()` 在 `外部版本 == 库内版本` 时直接
 `refuse`，理由是「同版本 = 同一份文档」。
 
